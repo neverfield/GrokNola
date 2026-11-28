@@ -29,8 +29,9 @@ enum DemoData {
     }
 
     private static func kickoff(now: Date) -> Meeting {
-        let ten = day(0, 10, from: now)
-        let start = now.timeIntervalSince(ten) > 3600 ? ten : now.addingTimeInterval(-1800)
+        let slot = [day(0, 10, from: now), day(0, 8, from: now)].first { now.timeIntervalSince($0) > 3600 }
+        let quarter = 900.0
+        let start = slot ?? Date(timeIntervalSinceReferenceDate: ((now.timeIntervalSinceReferenceDate - 1800) / quarter).rounded(.down) * quarter)
         let me = Meeting.meKey
         let sam = "r0"
         let taylor = "r1"
