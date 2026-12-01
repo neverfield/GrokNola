@@ -1,25 +1,7 @@
 import AppKit
 import Combine
 import Foundation
-
-/// The calendar source chosen in Settings.
-enum CalendarChoice: String, CaseIterable, Identifiable {
-    case automatic
-    case google
-    case apple
-    case none
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .automatic: return "Automatic"
-        case .google: return "Google Calendar"
-        case .apple: return "Apple Calendar"
-        case .none: return "None"
-        }
-    }
-}
+import GrokNotesCore
 
 /// Picks the calendar to read: Google Calendar through the app's own sign-in, or Apple Calendar.
 @MainActor

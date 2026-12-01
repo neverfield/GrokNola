@@ -1,4 +1,5 @@
 import AppKit
+import GrokNotesCore
 import SwiftUI
 
 /// The bottom bar of a meeting with kept audio: transport, rate, and a timeline of the whole meeting with its chapters.

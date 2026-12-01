@@ -51,17 +51,11 @@ print("\(checked) meetings checked, \(failed) failed")
 exit(failed == 0 ? 0 : 1)
 SWIFT
 
-# The app's own sources, with the driver above as the entry point instead of the app's @main.
-mkdir "$WORK/src"
+# The shared core sources, with the driver above as the entry point.
 sources=()
 while IFS= read -r file; do
-    if grep -q '^@main' "$file"; then
-        sed '/^@main/d' "$file" > "$WORK/src/$(basename "$file")"
-        sources+=("$WORK/src/$(basename "$file")")
-    else
-        sources+=("$file")
-    fi
-done < <(find Sources/GrokNotes -name '*.swift')
+    sources+=("$file")
+done < <(find Sources/GrokNotesCore -name '*.swift')
 swiftc -o "$WORK/check" -suppress-warnings "${sources[@]}" "$WORK/main.swift" 2>&1 | grep -v '^$' || true
 test -x "$WORK/check"
 "$WORK/check" "$MEETINGS"

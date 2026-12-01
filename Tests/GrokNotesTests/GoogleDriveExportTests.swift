@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class GoogleDriveExportTests: XCTestCase {
     private let work = "GoogleDrive-ana@example.com"

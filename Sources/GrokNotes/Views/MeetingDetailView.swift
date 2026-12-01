@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 /// What the menu bar can do to the meeting on screen. Published by `MeetingDetailView` while it is shown.

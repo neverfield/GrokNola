@@ -1,4 +1,5 @@
 import AppKit
+import GrokNotesCore
 import SwiftUI
 
 extension NSAttributedString.Key {

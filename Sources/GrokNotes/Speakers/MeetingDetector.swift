@@ -1,5 +1,6 @@
 import AppKit
 import CoreAudio
+import GrokNotesCore
 
 enum MeetingDetector {
     struct App: Equatable {

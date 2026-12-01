@@ -1,6 +1,7 @@
 import AVFoundation
 import AppKit
 import ApplicationServices
+import GrokNotesCore
 import SwiftUI
 
 struct Permissions {
@@ -148,6 +149,11 @@ final class AppState: ObservableObject {
 
     init() {
         clips = ClipPlayer(root: store.root)
+        trash.onShowNotice = { notice in
+            AccessibilityNotification.Announcement(
+                notice.error == nil ? "Deleted \(notice.title). Press Command-Z to undo." : "Could not delete \(notice.title)."
+            ).post()
+        }
         meetings = store.loadAll()
         deleteExpiredMeetings()
         deleteExpiredAudio()

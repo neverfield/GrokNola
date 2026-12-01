@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class RetentionTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)

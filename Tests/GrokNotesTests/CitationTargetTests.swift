@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class CitationTargetTests: XCTestCase {
     private typealias Span = (start: Double, end: Double)

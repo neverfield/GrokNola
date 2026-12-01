@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class EchoFilterTests: XCTestCase {
     private func mic(_ text: String, _ start: Double, _ end: Double) -> Utterance {

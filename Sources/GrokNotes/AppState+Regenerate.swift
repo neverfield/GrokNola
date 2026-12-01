@@ -1,4 +1,5 @@
 import Foundation
+import GrokNotesCore
 
 /// The enhanced notes and what goes with them, saved before a regenerate so it can be undone.
 struct NotesVersion {

@@ -113,7 +113,7 @@ else
 fi
 
 # GROKNOLA_PILOT=1 makes a pilot build: GNPilotBuild in the signed Info.plist locks the settings listed in
-# Sources/GrokNotes/PilotBuild.swift.
+# Sources/GrokNotesCore/PilotBuild.swift.
 if [ "${GROKNOLA_PILOT:-0}" = 1 ]; then
   /usr/libexec/PlistBuddy -c "Add :GNPilotBuild bool true" "$APP/Contents/Info.plist"
   echo "Pilot build: Drive copy off, internal meetings only, snapshots and Accessibility speakers off, consent confirmation on, FileVault required."

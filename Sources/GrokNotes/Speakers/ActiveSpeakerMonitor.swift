@@ -1,14 +1,12 @@
 import ApplicationServices
 import Foundation
+import GrokNotesCore
 
 /// Reads the meeting app's accessibility tree once a second and records who the app
 /// says is talking ("Talking: Ana", "Ana is speaking", and similar labels).
 /// The samples are matched against diarized speech to put real names on remote speakers.
-final class ActiveSpeakerMonitor {
-    struct Sample {
-        let time: Double
-        let speaking: [String]
-    }
+final class ActiveSpeakerMonitor: ActiveSpeakerSampleSource {
+    typealias Sample = ActiveSpeakerSample
 
     static var isTrusted: Bool { AXIsProcessTrusted() }
 

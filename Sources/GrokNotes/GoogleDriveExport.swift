@@ -1,4 +1,5 @@
 import Foundation
+import GrokNotesCore
 
 /// Mirrors meeting exports into Google Drive for desktop's synced `My Drive` folder (no OAuth).
 /// Notes go only to one Drive account: the one picked in Settings, or else the one that matches your Google
@@ -92,33 +93,12 @@ enum GoogleDriveExport {
     }
 
     static func folderName(for meeting: Meeting) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = TimeZone.current
-        formatter.dateFormat = "yyyy-MM-dd"
-        let datePart = formatter.string(from: meeting.startedAt)
-        let titlePart = sanitizePathComponent(meeting.title)
-        return "\(datePart) \(titlePart)"
+        MeetingStore.folderName(for: meeting)
     }
 
     /// One safe folder name: no path separators, no leading dot (leading dots become `_`), at most 120 characters.
     static func sanitizePathComponent(_ raw: String) -> String {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        let collapsed = trimmed.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        var name = collapsed.isEmpty ? "Untitled" : String(collapsed)
-        let forbidden = CharacterSet(charactersIn: ":/\\")
-        name = name.unicodeScalars.map { forbidden.contains($0) ? "-" : Character($0) }.map(String.init).joined()
-        while name.contains("--") { name = name.replacingOccurrences(of: "--", with: "-") }
-        name = name.trimmingCharacters(in: CharacterSet(charactersIn: "- "))
-        if name.allSatisfy({ $0 == "." }) { name = "" }
-        let dots = name.prefix { $0 == "." }.count
-        if dots > 0 { name = String(repeating: "_", count: dots) + name.dropFirst(dots) }
-        if name.isEmpty { name = "Untitled" }
-        if name.count > 120 {
-            name = String(name.prefix(120)).trimmingCharacters(in: CharacterSet(charactersIn: "- "))
-        }
-        return name.isEmpty ? "Untitled" : name
+        MeetingStore.sanitizePathComponent(raw)
     }
 
     enum ExportError: LocalizedError {

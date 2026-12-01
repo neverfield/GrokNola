@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 /// One chat pane that answers across every meeting and about how GrokNola works.

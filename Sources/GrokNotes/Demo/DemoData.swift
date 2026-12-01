@@ -1,5 +1,6 @@
 #if GROKNOLA_DEMO
 import Foundation
+import GrokNotesCore
 
 /// The made-up library behind the README screenshots. Every person, company, and call here is fictional.
 enum DemoData {

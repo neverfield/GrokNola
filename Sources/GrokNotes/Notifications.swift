@@ -1,4 +1,5 @@
 import AppKit
+import GrokNotesCore
 import UserNotifications
 
 /// Posts "Notes ready", "Processing failed", "Call detected" and "Still recording?" notifications, and routes
