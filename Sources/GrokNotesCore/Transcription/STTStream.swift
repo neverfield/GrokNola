@@ -3,7 +3,7 @@ import Foundation
 /// One live connection to `wss://api.x.ai/v1/stt` for one audio source.
 /// Accepts 16 kHz mono PCM16, reconnects on drops, and emits finished utterances
 /// split by diarized speaker, with times in seconds since the meeting started.
-public final class STTStream {
+public final class STTStream: @unchecked Sendable {
     public struct Config: Sendable {
         public var apiKey: String
         public var diarize: Bool

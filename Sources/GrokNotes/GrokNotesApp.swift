@@ -1,8 +1,32 @@
+import AppKit
 import GrokNotesCore
 import SwiftUI
 
+@MainActor
+final class GrokNotesAppDelegate: NSObject, NSApplicationDelegate {
+    var onOpenFiles: (([URL]) -> Void)?
+    private var pendingURLs: [URL] = []
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let files = urls.filter(\.isFileURL)
+        guard !files.isEmpty else { return }
+        if let onOpenFiles {
+            onOpenFiles(files)
+        } else {
+            pendingURLs.append(contentsOf: files)
+        }
+    }
+
+    func drainPendingURLs() -> [URL] {
+        let urls = pendingURLs
+        pendingURLs.removeAll()
+        return urls
+    }
+}
+
 @main
 struct GrokNotesApp: App {
+    @NSApplicationDelegateAdaptor(GrokNotesAppDelegate.self) private var appDelegate
     @StateObject private var state = AppState()
 
     init() {
@@ -26,6 +50,22 @@ struct GrokNotesApp: App {
                 .environmentObject(state.recording.speakers)
                 .tint(GrokColors.accent)
                 .frame(minWidth: 900, minHeight: 600)
+                .onAppear {
+                    appDelegate.onOpenFiles = { [weak state] urls in
+                        Task { @MainActor in
+                            state?.importBundles(from: urls)
+                            NSApp.activate(ignoringOtherApps: true)
+                        }
+                    }
+                    let pending = appDelegate.drainPendingURLs()
+                    if !pending.isEmpty {
+                        state.importBundles(from: pending)
+                    }
+                }
+                .onOpenURL { url in
+                    guard url.isFileURL else { return }
+                    state.importBundles(from: [url])
+                }
                 #if GROKNOLA_DEMO
                 .task { await DemoMode.show(state) }
                 #endif
@@ -42,6 +82,7 @@ struct GrokNotesApp: App {
                         .keyboardShortcut("r", modifiers: [.command, .shift])
                 }
                 MeetingActionCommands()
+                Button("Import .groknola…") { state.importBundlePanel() }
                 Divider()
                 Button("Home") { state.openHome() }
                     .keyboardShortcut("h", modifiers: [.command, .shift])

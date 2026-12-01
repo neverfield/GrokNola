@@ -3,6 +3,7 @@ import AppKit
 import ApplicationServices
 import GrokNotesCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct Permissions {
     var microphone = false
@@ -1220,10 +1221,13 @@ final class AppState: ObservableObject {
         processing.insert(id)
         defer { processing.remove(id) }
         beginStep(id, .naming)
-        SpeakerResolver.assignSoleParticipant(in: &m, participants: m.attendees, evidence: "Only other invitee")
+        if m.effectiveCaptureProfile == .desktopCall {
+            SpeakerResolver.assignSoleParticipant(in: &m, participants: m.attendees, evidence: "Only other invitee")
+        }
         do {
             try await SpeakerResolver.inferNames(
                 in: &m, candidates: uniqueNames(m.attendees), localNames: Prefs.knownPeople, myName: Prefs.myName,
+                captureProfile: m.effectiveCaptureProfile,
                 client: client.tracking(.speakerNames, m), model: Prefs.model
             )
         } catch {
@@ -1525,6 +1529,65 @@ final class AppState: ObservableObject {
             case .failure(let error):
                 showBanner("Could not export for Legal: \(error.localizedDescription)", severity: .error)
             }
+        }
+    }
+
+    /// Prompts for one or more `.groknola` bundles (for example AirDropped from iPhone) and imports them.
+    func importBundlePanel() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [MeetingBundle.utType]
+        panel.prompt = "Import"
+        panel.message = "Choose a .groknola meeting bundle to import into GrokNola."
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        importBundles(from: panel.urls)
+    }
+
+    /// Imports `.groknola` meeting bundles from Finder, AirDrop, or File > Import.
+    func importBundles(from urls: [URL]) {
+        let bundleURLs = urls.filter { $0.isFileURL }
+        guard !bundleURLs.isEmpty else { return }
+
+        var imported: [MeetingBundle.ImportResult] = []
+        var failures: [String] = []
+        for url in bundleURLs {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let manifest = try MeetingBundle.readManifest(from: url)
+                let busy = recordingID == manifest.meeting.id || processing.contains(manifest.meeting.id)
+                let policy: MeetingBundle.ConflictPolicy = busy ? .keepCopy : .replace
+                let result = try store.importBundle(from: url, conflict: policy)
+                imported.append(result)
+                if let index = meetings.firstIndex(where: { $0.id == result.meeting.id }) {
+                    meetings[index] = result.meeting
+                } else {
+                    meetings.append(result.meeting)
+                }
+                clips.invalidate(result.meeting.id)
+            } catch {
+                failures.append("\(url.lastPathComponent): \(error.localizedDescription)")
+            }
+        }
+
+        if !imported.isEmpty {
+            meetings.sort { $0.startedAt > $1.startedAt }
+            tagCatalog.reconcile(with: meetings)
+            if let last = imported.last {
+                openMeeting(last.meeting.id)
+            }
+            if imported.count == 1, let first = imported.first {
+                let verb = first.replacedExisting ? "Updated" : "Imported"
+                showBanner("\(verb) \"\(first.meeting.title)\".", severity: .info, autoDismiss: 8)
+            } else {
+                showBanner("Imported \(imported.count) meetings.", severity: .info, autoDismiss: 8)
+            }
+        }
+        if !failures.isEmpty {
+            showBanner("Could not import: \(failures.joined(separator: "; "))", severity: .error)
         }
     }
 }

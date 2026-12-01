@@ -29,6 +29,9 @@ public enum Keychain {
         guard !value.isEmpty else { return }
         var add = base
         add[kSecValueData as String] = Data(value.utf8)
+        #if os(iOS) || os(watchOS)
+        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        #endif
         SecItemAdd(add as CFDictionary, nil)
     }
 

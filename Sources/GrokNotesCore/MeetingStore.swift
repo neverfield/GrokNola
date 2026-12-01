@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// One folder per meeting under ~/Library/Application Support/GrokNotes/Meetings.
@@ -28,20 +29,25 @@ public struct MeetingStore: Sendable {
 
     public func loadAll() -> [Meeting] {
         let dirs = (try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil)) ?? []
-        return dirs.compactMap(Self.decode(at:)).sorted { $0.startedAt > $1.startedAt }
+        return dirs.compactMap { Self.decode(at: $0, key: nil) }.sorted { $0.startedAt > $1.startedAt }
     }
 
     public func load(_ id: UUID) -> Meeting? {
-        Self.decode(at: root.appendingPathComponent(id.uuidString, isDirectory: true))
+        Self.decode(at: root.appendingPathComponent(id.uuidString, isDirectory: true), key: nil)
     }
 
-    private static func decode(at dir: URL) -> Meeting? {
+    public func load(_ id: UUID, key: SymmetricKey) -> Meeting? {
+        Self.decode(at: root.appendingPathComponent(id.uuidString, isDirectory: true), key: key)
+    }
+
+    private static func decode(at dir: URL, key: SymmetricKey? = nil) -> Meeting? {
         let url = dir.appendingPathComponent(meetingFile)
         guard Vault.exists(url) else { return nil }
         do {
             let decoder = JSONDecoder()
             decoder.dateDecodingStrategy = .iso8601
-            return try decoder.decode(Meeting.self, from: Vault.read(url))
+            let data = try key.map { try Vault.read(url, key: $0) } ?? Vault.read(url)
+            return try decoder.decode(Meeting.self, from: data)
         } catch {
             NSLog("GrokNotes: could not open \(dir.lastPathComponent): \(error.localizedDescription)")
             return nil
@@ -58,6 +64,12 @@ public struct MeetingStore: Sendable {
     public func save(_ meeting: Meeting) throws {
         let dir = directory(for: meeting.id)
         try Vault.write(Self.encode(meeting), to: dir.appendingPathComponent(Self.meetingFile))
+        try? FileManager.default.removeItem(at: dir.appendingPathComponent(Self.notesFile))
+    }
+
+    public func save(_ meeting: Meeting, key: SymmetricKey) throws {
+        let dir = directory(for: meeting.id)
+        try Vault.write(Self.encode(meeting), to: dir.appendingPathComponent(Self.meetingFile), key: key)
         try? FileManager.default.removeItem(at: dir.appendingPathComponent(Self.notesFile))
     }
 

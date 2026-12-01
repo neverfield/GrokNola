@@ -38,7 +38,7 @@ public final class PCM16Converter {
 }
 
 /// Writes 16 kHz mono PCM16 to a WAV file for the full-recording diarization pass.
-public final class WAVWriter {
+public final class WAVWriter: @unchecked Sendable {
     public let url: URL
     private let handle: FileHandle
     private let queue = DispatchQueue(label: "groknotes.wav")
@@ -52,7 +52,11 @@ public final class WAVWriter {
     /// The file is plain until the meeting is processed and sealed, so only the owner can read it and backups skip it.
     public init(url: URL) throws {
         self.url = url
-        FileManager.default.createFile(atPath: url.path, contents: Self.header(dataBytes: 0), attributes: [.posixPermissions: 0o600])
+        var attributes: [FileAttributeKey: Any] = [.posixPermissions: 0o600]
+        #if os(iOS)
+        attributes[.protectionKey] = FileProtectionType.completeUntilFirstUserAuthentication
+        #endif
+        FileManager.default.createFile(atPath: url.path, contents: Self.header(dataBytes: 0), attributes: attributes)
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         var excluded = url
