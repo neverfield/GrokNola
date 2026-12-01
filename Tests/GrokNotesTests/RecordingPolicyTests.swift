@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class RecordingPolicyTests: XCTestCase {
     private let own: Set<String> = ["example.com"]

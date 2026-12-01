@@ -1,4 +1,5 @@
 import AppKit
+import GrokNotesCore
 import SwiftUI
 
 /// What happens when a link in notes, answers, or Home is clicked. Their text comes from Grok, and what Grok

@@ -1,4 +1,5 @@
 import Foundation
+import GrokNotesCore
 
 /// Who said which lines before a merge or a move, so Undo can put them back without touching lines
 /// that arrived since, while recording.

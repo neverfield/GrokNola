@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 /// The Settings window: one tab per pane, like System Settings panes in other Mac apps.

@@ -1,4 +1,5 @@
 import Foundation
+import GrokNotesCore
 
 extension AppState {
     /// Checks or unchecks one action item in the meeting's notes.

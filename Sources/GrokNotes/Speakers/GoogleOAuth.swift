@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import GrokNotesCore
 import Network
 
 /// Google sign-in for the calendar, entirely on this Mac: the system browser shows Google's consent page and

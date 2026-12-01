@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 /// The landing page: today's calendar, this week at a glance, trends, recent meetings, and open action items.

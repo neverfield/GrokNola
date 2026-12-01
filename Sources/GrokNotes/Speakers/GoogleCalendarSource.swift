@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import GrokNotesCore
 
 /// Events read once, from any source, for the synchronous `CalendarSource` lookups.
 struct CalendarSnapshot: CalendarSource {

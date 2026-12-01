@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 /// Today's remaining calendar events on Home, each with Join and Start notes.
