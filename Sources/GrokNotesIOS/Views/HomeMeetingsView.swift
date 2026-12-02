@@ -105,14 +105,14 @@ struct HomeMeetingsView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                HStack(spacing: 6) {
-                    Image(systemName: "waveform")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(GrokColors.amberText)
-                    Text("GrokNola")
-                        .font(GrokTypography.wordmark)
-                        .foregroundStyle(GrokColors.ink)
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .topBarLeading) {
+                    wordmarkView
+                }
+                .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarLeading) {
+                    wordmarkView
                 }
             }
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -305,5 +305,17 @@ struct HomeMeetingsView: View {
             }
         }
         .padding(.bottom, GrokSpacing.lg)
+    }
+
+    private var wordmarkView: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "waveform")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(GrokColors.amberText)
+            Text("GrokNola")
+                .font(GrokTypography.wordmark)
+                .foregroundStyle(GrokColors.ink)
+        }
+        .fixedSize()
     }
 }

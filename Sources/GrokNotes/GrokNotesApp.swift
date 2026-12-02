@@ -51,9 +51,10 @@ struct GrokNotesApp: App {
                 .tint(GrokColors.accent)
                 .frame(minWidth: 900, minHeight: 600)
                 .onAppear {
-                    appDelegate.onOpenFiles = { [weak state] urls in
+                    let appState = state
+                    appDelegate.onOpenFiles = { [weak appState] urls in
                         Task { @MainActor in
-                            state?.importBundles(from: urls)
+                            appState?.importBundles(from: urls)
                             NSApp.activate(ignoringOtherApps: true)
                         }
                     }
