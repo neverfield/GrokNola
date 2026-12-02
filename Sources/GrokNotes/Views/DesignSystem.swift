@@ -221,33 +221,3 @@ struct RecordingPulse: View {
         return 1 - (1 - t) * (1 - t)
     }
 }
-
-// MARK: - Relative dates
-
-enum GrokFormat {
-    static func relativeDay(_ date: Date) -> String {
-        let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
-        return formatter.localizedString(for: date, relativeTo: Date())
-    }
-
-    static func meetingSubtitle(date: Date, appName: String?) -> String {
-        let day = relativeDay(date)
-        if let appName, !appName.isEmpty { return "\(day) · \(appName)" }
-        return day
-    }
-}
-
-// MARK: - App icon helper
-
-enum MeetingAppIcon {
-    static func symbol(for appName: String?) -> String {
-        guard let name = appName?.lowercased() else { return "video.fill" }
-        if name.contains("zoom") { return "video.fill" }
-        if name.contains("teams") { return "person.3.fill" }
-        if name.contains("slack") { return "number" }
-        if name.contains("meet") { return "video.badge.checkmark" }
-        if name.contains("webex") { return "phone.fill" }
-        return "video.fill"
-    }
-}

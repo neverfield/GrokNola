@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class EndOfCallWatcherTests: XCTestCase {
     private let t0 = Date(timeIntervalSinceReferenceDate: 0)

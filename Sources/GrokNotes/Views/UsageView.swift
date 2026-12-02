@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 struct UsageView: View {

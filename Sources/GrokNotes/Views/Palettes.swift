@@ -1,4 +1,5 @@
 import AppKit
+import GrokNotesCore
 import SwiftUI
 
 /// Speaker colors: earthy, muted tones that sit on the paper. Each is dark enough for a speaker's name in light

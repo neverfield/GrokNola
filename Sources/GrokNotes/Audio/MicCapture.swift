@@ -1,4 +1,5 @@
 import AVFoundation
+import GrokNotesCore
 
 /// Captures the local user's microphone as 16 kHz mono PCM16.
 final class MicCapture {

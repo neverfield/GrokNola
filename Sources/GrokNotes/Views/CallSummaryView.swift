@@ -1,3 +1,4 @@
+import GrokNotesCore
 import SwiftUI
 
 /// Duration, who talked how much, and the main topics. A side column beside the notes in a wide pane,

@@ -1,4 +1,6 @@
 import AVFoundation
+import CoreMedia
+import GrokNotesCore
 import ScreenCaptureKit
 
 /// Captures what the other participants say by recording system audio with ScreenCaptureKit.
@@ -72,5 +74,18 @@ final class SystemAudioCapture: NSObject, SCStreamOutput, SCStreamDelegate {
 
     func stream(_ stream: SCStream, didStopWithError error: Error) {
         onError?("System audio stopped: \(error.localizedDescription)")
+    }
+}
+
+extension CMSampleBuffer {
+    func makePCMBuffer() -> AVAudioPCMBuffer? {
+        guard var description = formatDescription?.audioStreamBasicDescription,
+              let format = AVAudioFormat(streamDescription: &description)
+        else { return nil }
+        let frames = AVAudioFrameCount(CMSampleBufferGetNumSamples(self))
+        guard frames > 0, let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames) else { return nil }
+        buffer.frameLength = frames
+        let status = CMSampleBufferCopyPCMDataIntoAudioBufferList(self, at: 0, frameCount: Int32(frames), into: buffer.mutableAudioBufferList)
+        return status == noErr ? buffer : nil
     }
 }

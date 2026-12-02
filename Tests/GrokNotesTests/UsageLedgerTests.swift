@@ -1,5 +1,6 @@
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class UsageLedgerTests: XCTestCase {
     private let id = UUID()

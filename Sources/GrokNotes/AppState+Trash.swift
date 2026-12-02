@@ -1,4 +1,5 @@
 import Foundation
+import GrokNotesCore
 
 extension AppState {
     /// Moves a meeting to the trash folder and registers Undo. Recording meetings cannot be deleted.

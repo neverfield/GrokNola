@@ -1,6 +1,7 @@
 import CryptoKit
 import XCTest
 @testable import GrokNotes
+@testable import GrokNotesCore
 
 final class VaultTests: XCTestCase {
     private let key = SymmetricKey(size: .bits256)

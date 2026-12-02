@@ -1,6 +1,7 @@
 #if GROKNOLA_DEMO
 import AppKit
 import Foundation
+import GrokNotesCore
 
 /// Screenshot builds only (`GROKNOLA_DEMO=1 ./scripts/build-app.sh`, run by `scripts/take-screenshots.sh`).
 /// Made-up meetings live in a throwaway folder, the Keychain is in memory, the calendar is made up, and one scene
@@ -12,7 +13,7 @@ enum DemoMode {
     }
 
     /// Always `$TMPDIR/groknola-demo`: `prepare` deletes and refills it, so it is never taken from the environment.
-    static let dataRoot = FileManager.default.temporaryDirectory.appendingPathComponent("groknola-demo", isDirectory: true)
+    static let dataRoot = AppPaths.demoDataRoot
     static let scene = Scene(rawValue: ProcessInfo.processInfo.environment["GROKNOLA_DEMO_SCENE"] ?? "") ?? .notes
     static let dark = ProcessInfo.processInfo.environment["GROKNOLA_DEMO_APPEARANCE"] == "dark"
     static let calendar = DemoCalendar(events: DemoData.events(now: Date()))
@@ -84,34 +85,6 @@ struct DemoCalendar: CalendarSource {
 
     func events(from start: Date, to end: Date) -> [CalendarEvent] {
         all.filter { $0.end > start && $0.start < end }
-    }
-}
-
-/// Holds items in memory for the life of the process, in place of the login Keychain.
-enum Keychain {
-    private static let lock = NSLock()
-    private static var items: [String: Data] = [:]
-
-    static func get(_ account: String) -> String? {
-        lock.withLock { items[account] }.flatMap { String(data: $0, encoding: .utf8) }
-    }
-
-    static func set(_ value: String, for account: String) {
-        lock.withLock { items[account] = value.isEmpty ? nil : Data(value.utf8) }
-    }
-
-    static func data(for account: String) throws -> Data? {
-        lock.withLock { items[account] }
-    }
-
-    static func add(_ data: Data, for account: String) throws {
-        lock.withLock {
-            if items[account] == nil { items[account] = data }
-        }
-    }
-
-    static func delete(_ account: String) {
-        lock.withLock { items[account] = nil }
     }
 }
 #endif
