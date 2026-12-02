@@ -26,6 +26,8 @@ public enum MeetingAppIcon {
         if name.contains("slack") { return "number" }
         if name.contains("meet") { return "video.badge.checkmark" }
         if name.contains("webex") { return "phone.fill" }
+        if name.contains("person") { return "person.2.wave.2" }
+        if name.contains("iphone") { return "iphone" }
         return "video.fill"
     }
 }

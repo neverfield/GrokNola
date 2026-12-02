@@ -10,10 +10,12 @@ final class CaptureProfileTests: XCTestCase {
           "title": "Legacy Call",
           "autoTitle": false,
           "startedAt": "2026-01-15T10:00:00Z",
+          "attendees": [],
+          "userNotes": "",
           "utterances": [],
           "speakers": {},
           "mode": "meThem",
-          "attendees": []
+          "chat": []
         }
         """
         let decoder = JSONDecoder()

@@ -127,9 +127,23 @@ public enum Vault {
         return try Data(contentsOf: url)
     }
 
+    /// The plain bytes of `url`, decrypted with `key` when sealed.
+    public static func read(_ url: URL, key: SymmetricKey) throws -> Data {
+        let sealed = sealedURL(url)
+        if FileManager.default.fileExists(atPath: sealed.path) {
+            return try open(Data(contentsOf: sealed, options: .mappedIfSafe), key: key)
+        }
+        return try Data(contentsOf: url)
+    }
+
     /// Writes `data` sealed to `<url>.enc` and removes any plain file at `url`.
     public static func write(_ data: Data, to url: URL) throws {
-        try seal(data, key: key()).write(to: sealedURL(url), options: .atomic)
+        try write(data, to: url, key: key())
+    }
+
+    /// Writes `data` sealed with `key` to `<url>.enc` and removes any plain file at `url`.
+    public static func write(_ data: Data, to url: URL, key: SymmetricKey) throws {
+        try seal(data, key: key).write(to: sealedURL(url), options: .atomic)
         try? FileManager.default.removeItem(at: url)
     }
 

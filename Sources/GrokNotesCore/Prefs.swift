@@ -37,6 +37,25 @@ public enum Prefs {
     }
 
     public static var language: String { defaults.string(forKey: "language") ?? "en" }
+    /// Stream live transcription over WebSocket while recording on mobile. When off, records locally and transcribes on stop.
+    public static var liveTranscription: Bool { defaults.object(forKey: "liveTranscription") as? Bool ?? true }
+    /// Audio session mode on iOS: `.measurement` gives flat gain for far-field conference tables; `.standard` uses iOS default processing.
+    public enum IOSAudioMode: String, CaseIterable, Identifiable, Sendable {
+        case measurement
+        case standard
+
+        public var id: String { rawValue }
+
+        public var label: String {
+            switch self {
+            case .measurement: return "Conference table (Measurement)"
+            case .standard: return "Standard"
+            }
+        }
+    }
+    public static var iosAudioMode: IOSAudioMode {
+        defaults.string(forKey: "iosAudioMode").flatMap(IOSAudioMode.init(rawValue:)) ?? .measurement
+    }
     public static var echoCancellation: Bool { defaults.object(forKey: "echoCancellation") as? Bool ?? true }
     public static var keepAudio: Bool { defaults.object(forKey: "keepAudio") as? Bool ?? false }
     /// Post a notification offering to start notes when a meeting app starts a call.
