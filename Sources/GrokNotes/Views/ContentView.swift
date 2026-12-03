@@ -426,10 +426,11 @@ private struct InputMeters: View {
 
     var body: some View {
         HStack(spacing: GrokSpacing.md) {
-            if let status = levels.system.streamStatus ?? levels.mic.streamStatus {
-                Label(status, systemImage: "arrow.triangle.2.circlepath")
+            if let status = levels.system.captureError ?? levels.mic.captureError ?? levels.system.streamStatus ?? levels.mic.streamStatus {
+                let isCaptureError = levels.system.captureError != nil || levels.mic.captureError != nil
+                Label(status, systemImage: isCaptureError ? "exclamationmark.triangle.fill" : "arrow.triangle.2.circlepath")
                     .font(GrokTypography.captionMuted())
-                    .foregroundStyle(GrokColors.warning)
+                    .foregroundStyle(isCaptureError ? GrokColors.error : GrokColors.warning)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .help(status)
@@ -469,7 +470,7 @@ private struct InputMeter: View {
     private static let bars = 5
 
     var body: some View {
-        let warning = source.warning ?? source.streamStatus
+        let warning = source.captureError ?? source.warning ?? source.streamStatus
         HStack(spacing: 4) {
             Image(systemName: source.active ? systemImage : offImage)
                 .foregroundStyle(warning != nil ? GrokColors.error : GrokColors.inkMuted)
