@@ -29,7 +29,7 @@ struct RecordingSettingsPane: View {
                 }
                 PermissionRow(
                     title: "Screen & System Audio Recording",
-                    detail: "Other participants' voices. Takes effect after a relaunch.",
+                    detail: "Other participants' voices. If the switch looks on after an update, remove GrokNola with −, add it back, and relaunch.",
                     granted: state.permissions.systemAudio,
                     offerRelaunch: requestedSystemAudio
                 ) {

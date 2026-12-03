@@ -484,7 +484,15 @@ final class AppState: ObservableObject {
             systemMeter.record(data)
         }
         system.onError = { [weak self] message in
-            Task { @MainActor in self?.recording.levels.setStreamStatus(message, source: .system) }
+            Task { @MainActor in
+                guard let self, self.session?.meetingID == meetingID else { return }
+                self.recording.levels.setCaptureError(message, source: .system)
+                self.showBanner(
+                    "\(message) Only your microphone is being recorded.",
+                    severity: .warning,
+                    action: BannerItem.Action(label: "Open Privacy Settings") { [weak self] in self?.openPrivacyPane("Privacy_ScreenCapture") }
+                )
+            }
         }
         do {
             try await system.start()
@@ -494,10 +502,12 @@ final class AppState: ObservableObject {
             s.hasSystemAudio = true
             systemStream.start()
         } catch {
+            let nsError = error as NSError
+            NSLog("GrokNotes: system audio failed to start: %@ (%@ %ld)", error.localizedDescription, nsError.domain, nsError.code)
             systemWAV?.close()
             try? FileManager.default.removeItem(at: dir.appendingPathComponent("system.wav"))
             showBanner(
-                "System audio is off (\(error.localizedDescription)). Recording the microphone only. Allow Screen & System Audio Recording to separate remote speakers.",
+                SystemAudioCapture.startFailureBannerMessage(for: error),
                 severity: .warning,
                 action: BannerItem.Action(label: "Open Privacy Settings") { [weak self] in self?.openPrivacyPane("Privacy_ScreenCapture") }
             )
@@ -836,7 +846,10 @@ final class AppState: ObservableObject {
         s.monitor?.resume()
         s.endWatcher.withdraw()
         clearForgottenPrompt(s)
-        recording.levels.resume(mic: s.mic != nil, system: s.hasSystemAudio)
+        recording.levels.resume(
+            mic: s.mic != nil && recording.levels.mic.captureError == nil,
+            system: s.hasSystemAudio && recording.levels.system.captureError == nil
+        )
         s.gate.setPaused(false)
         recordingPaused = false
     }

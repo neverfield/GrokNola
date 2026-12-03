@@ -134,6 +134,9 @@ final class InputLevels: ObservableObject {
         var warning: String?
         /// The transcription stream's reconnect or error message.
         var streamStatus: String?
+        /// A capture failure, such as ScreenCaptureKit stopping mid-call. Kept separate from `streamStatus`
+        /// so transcription reconnects cannot clear it.
+        var captureError: String?
     }
 
     /// Silence on one side for longer than this, while the other side talks, raises a warning.
@@ -172,6 +175,16 @@ final class InputLevels: ObservableObject {
             if mic.streamStatus != status { mic.streamStatus = status }
         } else if system.streamStatus != status {
             system.streamStatus = status
+        }
+    }
+
+    func setCaptureError(_ error: String?, source: AudioSource) {
+        if source == .mic {
+            if mic.captureError != error { mic.captureError = error }
+            if error != nil { mic.active = false; mic.level = 0; mic.warning = nil }
+        } else {
+            if system.captureError != error { system.captureError = error }
+            if error != nil { system.active = false; system.level = 0; system.warning = nil }
         }
     }
 
